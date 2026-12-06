@@ -179,7 +179,7 @@ footer a{color:#ffd77a}
 <section id="journey" aria-labelledby="jh">
   <div class="wrap intro">
     <h2 id="jh">The journey of one bottle</h2>
-    <p class="lead">Scroll to move the bottle from the shop to the street. Then you decide what happens next. Prefer buttons? Use Back and Next. Prefer pictures only? Switch to cards.</p>
+    <p class="lead">Scroll to follow the bottle. If you do not choose at the street, it simply gets dropped. At the end you can go back and change that decision. Prefer buttons? Use Back and Next. Prefer pictures only? Switch to cards.</p>
     <div class="modebar">
       <button type="button" class="alt" id="modeBtn" aria-pressed="false">Show as illustrated cards</button>
       <span class="hint" id="modeNote"></span>
@@ -469,7 +469,7 @@ try{(function(){
 'use strict';
 var F=window.FTB,$=F.$,ROUTES=F.ROUTES;
 var track=$('#track'),stage=$('#stage'),scene=$('#scene'),layFar=$('#layFar'),layMid=$('#layMid'),bg=$('#bottleG'),head=$('header.top');
-var choice=null,disp=0,camX=0,raf=0,curG=-1,Wv=1120,Hv=700,y0=115,first=true;
+var choice='litter',decided=false,disp=0,camX=0,raf=0,curG=-1,Wv=1120,Hv=700,y0=115,first=true;
 var mq=window.matchMedia('(prefers-reduced-motion: reduce)');
 bg.innerHTML=F.bottleSVG(1,'bot')+'<use id="fragU" href="#fragments" opacity="0"/>';
 var liq=$('#liq'),bot=$('#bot'),fragU=$('#fragU');
@@ -492,25 +492,25 @@ function scrollToF(f){
 }
 function render(g){
   curG=g;
-  var r=choice?ROUTES[choice]:null,sd=F.stageData(g,r),N=r?2+r.st.length:0;
+  var r=ROUTES[choice],sd=(g===2&&!decided)?F.CHOICE:F.stageData(g,r),N=2+r.st.length;
   $('#pKick').textContent='Stage '+(g+1)+(N?' of '+N:'');
   $('#stageTag').textContent=N?(g+1)+' / '+N:'Stage '+(g+1);
   $('#pTitle').textContent=sd.title;
-  $('#pBody').textContent=sd.text;
+  var lastG=g===N-1;
+  $('#pBody').textContent=sd.text+(lastG?' Not happy with this ending? You can change your decision: pick another choice below and watch it play out.':'');
   var pf=$('#pFact');
   if(sd.fact){pf.innerHTML='<strong>What really happens:</strong> '+sd.fact+F.tag(sd.src);pf.hidden=false}else pf.hidden=true;
-  var choosing=g===2&&!choice;
-  $('#pChoices').hidden=!choosing;
+  var choosing=g===2&&!decided;
+  $('#pChoices').hidden=!(choosing||lastG);
   $('#prevBtn').disabled=g===0;
-  var lastG=N&&g===N-1;
-  $('#nextBtn').disabled=choosing||lastG;
-  $('#nextBtn').hidden=!!lastG;
-  $('#rewindBtn').hidden=!lastG;
-  $('#pHint').textContent=choosing?'Choose one to continue.':(choice&&g===2?'Scroll or press Next to follow it.':(lastG?'':'Scroll, or use the buttons.'));
+  $('#nextBtn').disabled=lastG;
+  $('#nextBtn').hidden=lastG;
+  $('#rewindBtn').hidden=true;
+  $('#pHint').textContent=choosing?'Choose now, or keep scrolling to see what happens if you simply drop it.':(lastG?'':'Scroll, or use the buttons.');
 }
 var al=.16;
 function draw(f){
-  var r=choice?ROUTES[choice]:null,L=F.locate(f,r),sd=F.stageData(L.g,r);
+  var r=ROUTES[choice],L=F.locate(f,r),sd=(L.g===2&&!decided)?F.CHOICE:F.stageData(L.g,r);
   var maxX=r?r.max:4100,camT=Math.max(0,Math.min(L.x-Wv*.32,Math.max(0,maxX-Wv)));
   if(first){camX=camT;first=false}else{camX+=(camT-camX)*al;if(Math.abs(camT-camX)<.5)camX=camT}
   scene.setAttribute('viewBox',camX.toFixed(1)+' '+y0.toFixed(1)+' '+Wv.toFixed(1)+' '+Hv.toFixed(1));
@@ -532,7 +532,7 @@ var lastT=0;
 function frame(now){
   raf=0;if(isStatic())return;
   var dt=Math.min(120,Math.max(8,now-(lastT||now-16)));lastT=now;al=1-Math.exp(-dt/110);
-  var t=jf();if(!choice)t=Math.min(t,.4);
+  var t=jf();
   var d=t-disp;disp=Math.abs(d)<.0003?t:disp+d*al;
   var settled=draw(disp);
   if(disp!==t||!settled)raf=requestAnimationFrame(frame);
@@ -543,20 +543,20 @@ function showRoute(){
   $('#u-refill').setAttribute('opacity',choice==='refill'||choice==='refuse'?1:0);
   $('#u-litter').setAttribute('opacity',choice==='litter'?1:0);
 }
-function goTo(g){scrollToF(F.fOf(g,choice?ROUTES[choice]:null)+.003)}
+function goTo(g){scrollToF(F.fOf(g,ROUTES[choice])+.003)}
 $('#pChoices').addEventListener('click',function(e){
   var b=e.target.closest('button');if(!b)return;
-  choice=b.getAttribute('data-k');showRoute();render(2);curG=-1;kick();
+  choice=b.getAttribute('data-k');decided=true;showRoute();curG=-1;scrollToF(.403);kick();
   render(2);$('#nextBtn').focus({preventScroll:true});
 });
 $('#prevBtn').addEventListener('click',function(){goTo(Math.max(0,curG-1))});
 $('#nextBtn').addEventListener('click',function(){goTo(curG+1)});
-$('#rewindBtn').addEventListener('click',function(){choice=null;showRoute();curG=-1;scrollToF(.4);kick()});
+
 window.addEventListener('scroll',kick,{passive:true});
 window.addEventListener('resize',function(){size();kick()});
 document.addEventListener('visibilitychange',function(){document.documentElement.classList.toggle('paused',document.hidden);if(!document.hidden)kick()});
 $('#modeBtn').addEventListener('click',function(){if(!isStatic()){first=true;setTimeout(function(){size();kick()},30)}});
-size();render(0);draw(0);
+size();showRoute();render(0);draw(0);
 })()}catch(e){if(window.console)console.error('journey engine failed',e)}
 </script>
 </body>
