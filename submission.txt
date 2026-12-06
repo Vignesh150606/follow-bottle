@@ -5,7 +5,7 @@ Hello Tech Team,
 
 Please find my submission for the Website Development activity.
 
-Name: [STUDENT NAME]
+Name: Vignesh
 Digital ID register number: [REGISTER NUMBER]
 Department and year: [DEPARTMENT, YEAR]
 Project title: Follow the Bottle
@@ -15,4 +15,4 @@ Source: index.html (single file, opens by double-click)
 Theme: Environment (Earth Day, World Environment Day, National Pollution Control Day).
 
 Thank you.
-[STUDENT NAME]
+Vignesh

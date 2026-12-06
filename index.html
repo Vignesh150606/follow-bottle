@@ -179,7 +179,7 @@ footer a{color:#ffd77a}
 <section id="journey" aria-labelledby="jh">
   <div class="wrap intro">
     <h2 id="jh">The journey of one bottle</h2>
-    <p class="lead">Scroll to follow the bottle. If you do not choose at the street, it simply gets dropped. At the end you can go back and change that decision. Prefer buttons? Use Back and Next. Prefer pictures only? Switch to cards.</p>
+    <p class="lead">Scroll to follow the bottle. The first time through, the bottle gets dropped. At the end you can go back and change that decision. Prefer buttons? Use Back and Next. Prefer pictures only? Switch to cards.</p>
     <div class="modebar">
       <button type="button" class="alt" id="modeBtn" aria-pressed="false">Show as illustrated cards</button>
       <span class="hint" id="modeNote"></span>
@@ -272,7 +272,7 @@ footer a{color:#ffd77a}
 <footer>
   <div class="wrap">
     <p><strong>Educational awareness only.</strong></p>
-    <p>Built by [student name], SSN College of Engineering, for SSN YRC Mega Online Activity 2026</p>
+    <p>Built by Vignesh, SSN College of Engineering, for SSN YRC Mega Online Activity 2026</p>
     <p><a href="#top">Back to top</a></p>
   </div>
 </footer>
@@ -473,6 +473,7 @@ var choice='litter',decided=false,disp=0,camX=0,raf=0,curG=-1,Wv=1120,Hv=700,y0=
 var mq=window.matchMedia('(prefers-reduced-motion: reduce)');
 bg.innerHTML=F.bottleSVG(1,'bot')+'<use id="fragU" href="#fragments" opacity="0"/>';
 var liq=$('#liq'),bot=$('#bot'),fragU=$('#fragU');
+var FIRST={title:'Dropped',text:ROUTES.litter.st[0].text,sky:ROUTES.litter.st[0].sky};
 var isStatic=function(){return document.body.classList.contains('static')};
 
 function size(){
@@ -492,7 +493,7 @@ function scrollToF(f){
 }
 function render(g){
   curG=g;
-  var r=ROUTES[choice],sd=(g===2&&!decided)?F.CHOICE:F.stageData(g,r),N=2+r.st.length;
+  var r=ROUTES[choice],sd=(g===2&&!decided)?FIRST:F.stageData(g,r),N=2+r.st.length;
   $('#pKick').textContent='Stage '+(g+1)+(N?' of '+N:'');
   $('#stageTag').textContent=N?(g+1)+' / '+N:'Stage '+(g+1);
   $('#pTitle').textContent=sd.title;
@@ -501,16 +502,16 @@ function render(g){
   var pf=$('#pFact');
   if(sd.fact){pf.innerHTML='<strong>What really happens:</strong> '+sd.fact+F.tag(sd.src);pf.hidden=false}else pf.hidden=true;
   var choosing=g===2&&!decided;
-  $('#pChoices').hidden=!(choosing||lastG);
+  $('#pChoices').hidden=!lastG;
   $('#prevBtn').disabled=g===0;
   $('#nextBtn').disabled=lastG;
   $('#nextBtn').hidden=lastG;
   $('#rewindBtn').hidden=true;
-  $('#pHint').textContent=choosing?'Choose now, or keep scrolling to see what happens if you simply drop it.':(lastG?'':'Scroll, or use the buttons.');
+  $('#pHint').textContent=choosing?'Keep scrolling to follow it.':(lastG?'':'Scroll, or use the buttons.');
 }
 var al=.16;
 function draw(f){
-  var r=ROUTES[choice],L=F.locate(f,r),sd=(L.g===2&&!decided)?F.CHOICE:F.stageData(L.g,r);
+  var r=ROUTES[choice],L=F.locate(f,r),sd=(L.g===2&&!decided)?FIRST:F.stageData(L.g,r);
   var maxX=r?r.max:4100,camT=Math.max(0,Math.min(L.x-Wv*.32,Math.max(0,maxX-Wv)));
   if(first){camX=camT;first=false}else{camX+=(camT-camX)*al;if(Math.abs(camT-camX)<.5)camX=camT}
   scene.setAttribute('viewBox',camX.toFixed(1)+' '+y0.toFixed(1)+' '+Wv.toFixed(1)+' '+Hv.toFixed(1));
