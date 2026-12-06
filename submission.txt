@@ -1,0 +1,18 @@
+To: yrc-tech-team-ssn@ssn.edu.in
+Subject: SSN YRC Mega Online Activity 2026: Website Development submission: Follow the Bottle
+
+Hello Tech Team,
+
+Please find my submission for the Website Development activity.
+
+Name: [STUDENT NAME]
+Digital ID register number: [REGISTER NUMBER]
+Department and year: [DEPARTMENT, YEAR]
+Project title: Follow the Bottle
+Live URL: [LIVE URL]
+Source: index.html (single file, opens by double-click)
+
+Theme: Environment (Earth Day, World Environment Day, National Pollution Control Day).
+
+Thank you.
+[STUDENT NAME]
